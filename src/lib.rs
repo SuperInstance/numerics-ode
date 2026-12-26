@@ -25,13 +25,13 @@
 //! assert!((ys[100] - (1.0_f64).exp()).abs() < 1e-8);
 //! ```
 
-pub mod euler;
-pub mod rk4;
 pub mod adams_bashforth;
 pub mod dormand_prince;
+pub mod euler;
+pub mod rk4;
 pub mod system;
 
-pub use euler::solve as euler_solve;
-pub use rk4::solve as rk4_solve;
 pub use adams_bashforth::solve as adams_bashforth_solve;
 pub use dormand_prince::solve_adaptive as dormand_prince_solve;
+pub use euler::solve as euler_solve;
+pub use rk4::solve as rk4_solve;

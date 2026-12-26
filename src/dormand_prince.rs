@@ -50,10 +50,29 @@ pub fn solve_adaptive(
         [1.0 / 5.0, 0.0, 0.0, 0.0, 0.0],
         [3.0 / 40.0, 9.0 / 40.0, 0.0, 0.0, 0.0],
         [44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0, 0.0, 0.0],
-        [19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0, 0.0],
-        [9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0],
+        [
+            19372.0 / 6561.0,
+            -25360.0 / 2187.0,
+            64448.0 / 6561.0,
+            -212.0 / 729.0,
+            0.0,
+        ],
+        [
+            9017.0 / 3168.0,
+            -355.0 / 33.0,
+            46732.0 / 5247.0,
+            49.0 / 176.0,
+            -5103.0 / 18656.0,
+        ],
     ];
-    const B5: [f64; 6] = [35.0 / 384.0, 0.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0];
+    const B5: [f64; 6] = [
+        35.0 / 384.0,
+        0.0,
+        500.0 / 1113.0,
+        125.0 / 192.0,
+        -2187.0 / 6784.0,
+        11.0 / 84.0,
+    ];
     const E: [f64; 7] = [
         71.0 / 57600.0,
         0.0,
@@ -109,9 +128,11 @@ pub fn solve_adaptive(
             y + h * (A[4][0] * k1 + A[4][1] * k2 + A[4][2] * k3 + A[4][3] * k4 + A[4][4] * k5),
         );
 
-        let y_new = y + h * (B5[0] * k1 + B5[1] * k2 + B5[2] * k3 + B5[3] * k4 + B5[4] * k5 + B5[5] * k6);
+        let y_new =
+            y + h * (B5[0] * k1 + B5[1] * k2 + B5[2] * k3 + B5[3] * k4 + B5[4] * k5 + B5[5] * k6);
         let k7 = f(x + h, y_new);
-        let err = h * (E[0] * k1 + E[1] * k2 + E[2] * k3 + E[3] * k4 + E[4] * k5 + E[5] * k6 + E[6] * k7);
+        let err =
+            h * (E[0] * k1 + E[1] * k2 + E[2] * k3 + E[3] * k4 + E[4] * k5 + E[5] * k6 + E[6] * k7);
         let err_norm = err.abs();
         total += 1;
 
@@ -185,7 +206,17 @@ mod tests {
     #[test]
     fn sinusoidal_rhs() {
         let f = |x: f64, _y: f64| x.cos();
-        let res = solve_adaptive(&f, 0.0, 0.0, std::f64::consts::PI / 2.0, 0.1, 1e-10, 1e-12, 0.2, 10_000);
+        let res = solve_adaptive(
+            &f,
+            0.0,
+            0.0,
+            std::f64::consts::PI / 2.0,
+            0.1,
+            1e-10,
+            1e-12,
+            0.2,
+            10_000,
+        );
         let last = *res.ys.last().unwrap();
         assert!((last - 1.0).abs() < 1e-8);
     }
@@ -202,7 +233,11 @@ mod tests {
     fn adaptive_reduces_steps_for_easy_problems() {
         let f = |_x: f64, _y: f64| 0.0;
         let res = solve_adaptive(&f, 0.0, 1.0, 10.0, 0.1, 1e-6, 1e-10, 1.0, 10_000);
-        assert!(res.accepted_steps < 20, "took {} steps for trivial problem", res.accepted_steps);
+        assert!(
+            res.accepted_steps < 20,
+            "took {} steps for trivial problem",
+            res.accepted_steps
+        );
     }
 
     #[test]
@@ -229,7 +264,10 @@ mod tests {
         let res_tight = solve_adaptive(&f, 0.0, 1.0, 1.0, 0.1, 1e-12, 1e-14, 0.5, 10_000);
         let e_loose = (res_loose.ys.last().unwrap() - exact).abs();
         let e_tight = (res_tight.ys.last().unwrap() - exact).abs();
-        assert!(e_tight < e_loose, "tight tol should be more accurate: {e_tight} vs {e_loose}");
+        assert!(
+            e_tight < e_loose,
+            "tight tol should be more accurate: {e_tight} vs {e_loose}"
+        );
     }
 
     #[test]

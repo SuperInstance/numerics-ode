@@ -191,10 +191,7 @@ mod tests {
         let b = 1.0;
         let c = 1.0;
         let d = 1.0;
-        vec![
-            a * y[0] - b * y[0] * y[1],
-            -c * y[1] + d * y[0] * y[1],
-        ]
+        vec![a * y[0] - b * y[0] * y[1], -c * y[1] + d * y[0] * y[1]]
     }
 
     #[test]

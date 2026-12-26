@@ -23,7 +23,13 @@
 /// # Returns
 ///
 /// `(xs, ys)` — all computed points.
-pub fn solve(f: &dyn Fn(f64, f64) -> f64, x0: f64, y0: f64, x_end: f64, n: usize) -> (Vec<f64>, Vec<f64>) {
+pub fn solve(
+    f: &dyn Fn(f64, f64) -> f64,
+    x0: f64,
+    y0: f64,
+    x_end: f64,
+    n: usize,
+) -> (Vec<f64>, Vec<f64>) {
     assert!(n >= 1, "number of steps must be ≥ 1");
     let h = (x_end - x0) / n as f64;
     let mut xs = Vec::with_capacity(n + 1);

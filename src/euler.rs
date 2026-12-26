@@ -28,7 +28,13 @@
 /// # Panics
 ///
 /// Panics if `n` is zero.
-pub fn solve(f: &dyn Fn(f64, f64) -> f64, x0: f64, y0: f64, x_end: f64, n: usize) -> (Vec<f64>, Vec<f64>) {
+pub fn solve(
+    f: &dyn Fn(f64, f64) -> f64,
+    x0: f64,
+    y0: f64,
+    x_end: f64,
+    n: usize,
+) -> (Vec<f64>, Vec<f64>) {
     assert!(n >= 1, "number of steps must be ≥ 1");
     let h = (x_end - x0) / n as f64;
     let mut xs = Vec::with_capacity(n + 1);
@@ -75,7 +81,12 @@ mod tests {
         let f = |_x: f64, y: f64| y;
         let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 10_000);
         let exact = 1.0_f64.exp();
-        assert!((ys[10_000] - exact).abs() < 2e-4, "got {}, exact {}", ys[10_000], exact);
+        assert!(
+            (ys[10_000] - exact).abs() < 2e-4,
+            "got {}, exact {}",
+            ys[10_000],
+            exact
+        );
     }
 
     /// Euler is first order: error ∝ h
@@ -87,7 +98,10 @@ mod tests {
         let e2 = (solve(&f, 0.0, 1.0, 1.0, 200).1[200] - exact).abs();
         let ratio = e1 / e2;
         // ratio should be ~2 for first-order method
-        assert!(ratio > 1.6 && ratio < 2.6, "convergence ratio = {ratio}, expected ~2");
+        assert!(
+            ratio > 1.6 && ratio < 2.6,
+            "convergence ratio = {ratio}, expected ~2"
+        );
     }
 
     /// dy/dx = -y  →  y = e^{-x}

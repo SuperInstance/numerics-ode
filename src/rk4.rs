@@ -24,7 +24,13 @@
 /// # Returns
 ///
 /// `(xs, ys)` — vectors of `x` and `y` at each step.
-pub fn solve(f: &dyn Fn(f64, f64) -> f64, x0: f64, y0: f64, x_end: f64, n: usize) -> (Vec<f64>, Vec<f64>) {
+pub fn solve(
+    f: &dyn Fn(f64, f64) -> f64,
+    x0: f64,
+    y0: f64,
+    x_end: f64,
+    n: usize,
+) -> (Vec<f64>, Vec<f64>) {
     assert!(n >= 1, "number of steps must be ≥ 1");
     let h = (x_end - x0) / n as f64;
     let mut xs = Vec::with_capacity(n + 1);
@@ -55,7 +61,12 @@ mod tests {
         let f = |_x: f64, y: f64| y;
         let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 10);
         let exact = 1.0_f64.exp();
-        assert!((ys[10] - exact).abs() < 1e-5, "got {}, exact {}", ys[10], exact);
+        assert!(
+            (ys[10] - exact).abs() < 1e-5,
+            "got {}, exact {}",
+            ys[10],
+            exact
+        );
     }
 
     #[test]
@@ -75,7 +86,10 @@ mod tests {
         let e2 = (solve(&f, 0.0, 1.0, 1.0, 20).1[20] - exact).abs();
         let ratio = e1 / e2;
         // ratio should be ~16 (2⁴) for fourth-order method
-        assert!(ratio > 10.0 && ratio < 25.0, "convergence ratio = {ratio}, expected ~16");
+        assert!(
+            ratio > 10.0 && ratio < 25.0,
+            "convergence ratio = {ratio}, expected ~16"
+        );
     }
 
     #[test]
