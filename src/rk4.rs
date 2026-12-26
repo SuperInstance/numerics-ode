@@ -11,6 +11,11 @@
 //!
 //! Global truncation error: O(h⁴).
 
+use crate::OdeError;
+
+/// The `x` grid and the value at each grid point, or why there is none.
+pub type ScalarResult = Result<(Vec<f64>, Vec<f64>), OdeError>;
+
 /// Solve an IVP using the classical RK4 method.
 ///
 /// # Arguments
@@ -24,32 +29,14 @@
 /// # Returns
 ///
 /// `(xs, ys)` — vectors of `x` and `y` at each step.
-pub fn solve(
-    f: &dyn Fn(f64, f64) -> f64,
-    x0: f64,
-    y0: f64,
-    x_end: f64,
-    n: usize,
-) -> (Vec<f64>, Vec<f64>) {
-    assert!(n >= 1, "number of steps must be ≥ 1");
-    let h = (x_end - x0) / n as f64;
-    let mut xs = Vec::with_capacity(n + 1);
-    let mut ys = Vec::with_capacity(n + 1);
-    xs.push(x0);
-    ys.push(y0);
-    let mut x = x0;
-    let mut y = y0;
-    for _ in 0..n {
-        let k1 = f(x, y);
-        let k2 = f(x + h / 2.0, y + h * k1 / 2.0);
-        let k3 = f(x + h / 2.0, y + h * k2 / 2.0);
-        let k4 = f(x + h, y + h * k3);
-        y += (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
-        x += h;
-        xs.push(x);
-        ys.push(y);
-    }
-    (xs, ys)
+///
+/// # Errors
+///
+/// [`OdeError`] if `n` is zero or too large, an input is not finite, or a
+/// value stops being finite.
+pub fn solve(f: &dyn Fn(f64, f64) -> f64, x0: f64, y0: f64, x_end: f64, n: usize) -> ScalarResult {
+    let (xs, ys) = crate::system::rk4(&|x, y| vec![f(x, y[0])], x0, &[y0], x_end, n)?;
+    Ok((xs, ys.into_iter().map(|y| y[0]).collect()))
 }
 
 #[cfg(test)]
@@ -59,7 +46,7 @@ mod tests {
     #[test]
     fn exponential_growth() {
         let f = |_x: f64, y: f64| y;
-        let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 10);
+        let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 10).unwrap();
         let exact = 1.0_f64.exp();
         assert!(
             (ys[10] - exact).abs() < 1e-5,
@@ -72,7 +59,7 @@ mod tests {
     #[test]
     fn exponential_growth_high_accuracy() {
         let f = |_x: f64, y: f64| y;
-        let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 100);
+        let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 100).unwrap();
         let exact = 1.0_f64.exp();
         assert!((ys[100] - exact).abs() < 1e-8);
     }
@@ -82,8 +69,8 @@ mod tests {
     fn convergence_order_rk4() {
         let f = |_x: f64, y: f64| y;
         let exact = 1.0_f64.exp();
-        let e1 = (solve(&f, 0.0, 1.0, 1.0, 10).1[10] - exact).abs();
-        let e2 = (solve(&f, 0.0, 1.0, 1.0, 20).1[20] - exact).abs();
+        let e1 = (solve(&f, 0.0, 1.0, 1.0, 10).unwrap().1[10] - exact).abs();
+        let e2 = (solve(&f, 0.0, 1.0, 1.0, 20).unwrap().1[20] - exact).abs();
         let ratio = e1 / e2;
         // ratio should be ~16 (2⁴) for fourth-order method
         assert!(
@@ -95,7 +82,7 @@ mod tests {
     #[test]
     fn constant_rhs() {
         let f = |_x, _y| 0.0;
-        let (_, ys) = solve(&f, 0.0, 42.0, 1.0, 10);
+        let (_, ys) = solve(&f, 0.0, 42.0, 1.0, 10).unwrap();
         for &y in &ys {
             assert!((y - 42.0).abs() < 1e-12);
         }
@@ -104,7 +91,7 @@ mod tests {
     #[test]
     fn linear_rhs() {
         let f = |_x, _y| 2.0;
-        let (_, ys) = solve(&f, 0.0, 0.0, 3.0, 100);
+        let (_, ys) = solve(&f, 0.0, 0.0, 3.0, 100).unwrap();
         // exact: y = 2x, y(3) = 6
         assert!((ys[100] - 6.0).abs() < 1e-10);
     }
@@ -113,7 +100,7 @@ mod tests {
     fn quadratic_rhs() {
         // dy/dx = 2x → y = x²
         let f = |x: f64, _y: f64| 2.0 * x;
-        let (_, ys) = solve(&f, 0.0, 0.0, 5.0, 100);
+        let (_, ys) = solve(&f, 0.0, 0.0, 5.0, 100).unwrap();
         assert!((ys[100] - 25.0).abs() < 1e-8);
     }
 
@@ -121,28 +108,27 @@ mod tests {
     fn sinusoidal_rhs() {
         // dy/dx = cos(x) → y = sin(x)
         let f = |x: f64, _y: f64| x.cos();
-        let (_, ys) = solve(&f, 0.0, 0.0, std::f64::consts::PI / 2.0, 100);
+        let (_, ys) = solve(&f, 0.0, 0.0, std::f64::consts::PI / 2.0, 100).unwrap();
         assert!((ys[100] - 1.0).abs() < 1e-10);
     }
 
     #[test]
     fn exponential_decay() {
         let f = |_x: f64, y: f64| -y;
-        let (_, ys) = solve(&f, 0.0, 1.0, 2.0, 100);
+        let (_, ys) = solve(&f, 0.0, 1.0, 2.0, 100).unwrap();
         assert!((ys[100] - (-2.0_f64).exp()).abs() < 1e-9);
     }
 
     #[test]
-    #[should_panic(expected = "number of steps must be ≥ 1")]
-    fn panics_on_zero_steps() {
+    fn zero_steps_is_an_error() {
         let f = |_x, _y| 0.0;
-        solve(&f, 0.0, 1.0, 1.0, 0);
+        assert!(solve(&f, 0.0, 1.0, 1.0, 0).is_err());
     }
 
     #[test]
     fn single_step() {
         let f = |_x, y| y;
-        let (xs, ys) = solve(&f, 0.0, 1.0, 1.0, 1);
+        let (xs, ys) = solve(&f, 0.0, 1.0, 1.0, 1).unwrap();
         assert_eq!(xs.len(), 2);
         assert_eq!(ys.len(), 2);
         let k1 = 1.0_f64;
@@ -156,7 +142,7 @@ mod tests {
     #[test]
     fn negative_direction() {
         let f = |_x, y| y;
-        let (_, ys) = solve(&f, 1.0, 1.0_f64.exp(), 0.0, 100);
+        let (_, ys) = solve(&f, 1.0, 1.0_f64.exp(), 0.0, 100).unwrap();
         assert!((ys[100] - 1.0).abs() < 1e-9);
     }
 
@@ -164,7 +150,7 @@ mod tests {
     fn stiff_problem_moderate() {
         // dy/dx = -15y, moderate stiffness
         let f = |_x, y| -15.0 * y;
-        let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 10_000);
+        let (_, ys) = solve(&f, 0.0, 1.0, 1.0, 10_000).unwrap();
         let exact = (-15.0_f64).exp();
         assert!((ys[10_000] - exact).abs() < 1e-3);
     }
