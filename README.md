@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/license-MIT-blue)] [![SuperInstance](https://img.shields.io/badge/SuperInstance-Fleet-purple)] [![GitHub](https://img.shields.io/badge/GitHub-SuperInstance-lightgrey)]
 
-Research-grade ODE solvers: Euler, RK4, Adams-Bashforth, Dormand-Prince (adaptive RK45) — pure Rust, no dependencies
+Small ODE solvers: Euler, RK4, Adams-Bashforth, Dormand-Prince (adaptive RK45) — pure Rust, no dependencies
 
 ---
 
@@ -12,6 +12,21 @@ Research-grade ODE solvers: Euler, RK4, Adams-Bashforth, Dormand-Prince (adaptiv
 git clone https://github.com/SuperInstance/numerics-ode
 cd numerics-ode
 ```
+
+## Use
+
+```rust
+use numerics_ode::rk4;
+
+let (_xs, ys) = rk4::solve(&|_x, y| y, 0.0, 1.0, 1.0, 100)?;
+assert!((ys[100] - 1f64.exp()).abs() < 1e-8);
+# Ok::<(), numerics_ode::OdeError>(())
+```
+
+Every solver returns a `Result`. A non-finite value, a tolerance that cannot be
+met or a step limit that runs out is an error, not a partial answer. Systems of
+equations work with Euler, RK4 and Adams-Bashforth; the adaptive solver is for
+a single equation. There is no stiff solver.
 
 ## About
 
