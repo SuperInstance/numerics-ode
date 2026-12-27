@@ -10,4 +10,7 @@ categories = ["mathematics", "science", "algorithms"]
 authors = ["SuperInstance"]
 exclude = ["AGENT.md", "memory/", "target/", ".github/"]
 
+homepage = "https://github.com/SuperInstance/numerics-ode"
+documentation = "https://docs.rs/numerics-ode"
+readme = "README.md"
 [dev-dependencies]
