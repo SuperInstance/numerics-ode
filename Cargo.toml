@@ -1,6 +1,6 @@
 [package]
 name = "numerics-ode"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Small ODE solvers: Euler, RK4, Adams-Bashforth (2-step), Dormand-Prince (RK45 adaptive) — pure Rust, no dependencies"
 license = "MIT"

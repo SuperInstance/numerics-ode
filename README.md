@@ -43,6 +43,18 @@ Part of the [SuperInstance](https://github.com/SuperInstance) fleet ecosystem �
 - [🧮 constraint-tminus-bridge](https://github.com/SuperInstance/constraint-tminus-bridge) — Constraint networks for agent alignment
 - [🎻 symphony-orchestrator](https://github.com/SuperInstance/symphony-orchestrator) — Full stack orchestrator
 
+## Installation
+
+```toml
+[dependencies]
+numerics-ode = "0.2"
+```
+
+## Links
+
+- API docs: https://docs.rs/numerics-ode
+- crates.io: https://crates.io/crates/numerics-ode
+
 ## License
 
 MIT
